@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSTM Liquidity Forecasting - Interactive Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <h3>LSTM Liquidity Forecasting</h3>
+                </div>
+                <div class="nav-menu">
+                    <button class="nav-link active" data-section="overview">Overview</button>
+                    <button class="nav-link" data-section="data">Data & Preprocessing</button>
+                    <button class="nav-link" data-section="model">Model Architecture</button>
+                    <button class="nav-link" data-section="predictions">Predictions & Results</button>
+                    <button class="nav-link" data-section="insights">Business Insights</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h1>Forecasting Intra-Day Client Liquidity Behavior Using LSTM</h1>
+                    <p class="hero-subtitle">Advanced time series forecasting for proactive treasury operations and liquidity management</p>
+                </div>
+                
+                <div class="overview-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Project Objective</h3>
+                            <p>Predict next 1-hour liquidity balance (4 timestamps) using historical data with sliding window of last 12 values</p>
+                            <div class="metrics">
+                                <div class="metric">
+                                    <span class="metric-label">Window Size</span>
+                                    <span class="metric-value">12</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Forecast Horizon</span>
+                                    <span class="metric-value">4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Business Impact</h3>
+                            <ul class="benefits-list">
+                                <li>Proactive liquidity management</li>
+                                <li>Reduce overdraft fees</li>
+                                <li>Optimize cash flow</li>
+                                <li>Identify unusual patterns</li>
+                                <li>Regulatory compliance</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Performance Results</h3>
+                            <div class="results-summary">
+                                <div class="result-item">
+                                    <span class="result-label">LSTM MAE</span>
+                                    <span class="result-value">0.0497</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Benchmark MAE</span>
+                                    <span class="result-value">0.0497</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Data Points</span>
+                                    <span class="result-value">1,000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tech-stack">
+                    <h3>Technical Stack</h3>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">TensorFlow/Keras</span>
+                        <span class="tech-tag">NumPy</span>
+                        <span class="tech-tag">Pandas</span>
+                        <span class="tech-tag">Matplotlib</span>
+                        <span class="tech-tag">Scikit-learn</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data & Preprocessing Section -->
+        <section id="data" class="section">
+            <div class="container">
+                <h2>Data & Preprocessing</h2>
+                
+                <div class="data-controls">
+                    <div class="control-group">
+                        <label class="form-label">Simulation Speed</label>
+                        <input type="range" id="simulationSpeed" min="100" max="2000" value="500" class="form-control">
+                        <span id="speedValue">500ms</span>
+                    </div>
+                    <button id="startSimulation" class="btn btn--primary">Start Data Simulation</button>
+                    <button id="stopSimulation" class="btn btn--secondary">Stop</button>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-container">
+                        <h4>Real-time Liquidity Balance</h4>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="liquidityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h4>Feature Engineering</h4>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="featuresChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preprocessing-info">
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Data Normalization</h4>
+                            <p>MinMax scaling applied to ensure values are between 0 and 1 for optimal LSTM performance</p>
+                            <div class="normalization-demo">
+                                <span>Original: <code id="originalValue">0.75</code></span>
+                                <span>→</span>
+                                <span>Normalized: <code id="normalizedValue">0.75</code></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model Architecture Section -->
+        <section id="model" class="section">
+            <div class="container">
+                <h2>LSTM Model Architecture</h2>
+                
+                <div class="model-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Model Parameters</h4>
+                            <div class="param-controls">
+                                <div class="control-group">
+                                    <label class="form-label">LSTM Units: <span id="lstmUnitsValue">64</span></label>
+                                    <input type="range" id="lstmUnits" min="32" max="128" value="64" class="form-control">
+                                </div>
+                                <div class="control-group">
+                                    <label class="form-label">Window Size: <span id="windowSizeValue">12</span></label>
+                                    <input type="range" id="windowSize" min="6" max="24" value="12" class="form-control">
+                                </div>
+                                <div class="control-group">
+                                    <label class="form-label">Forecast Horizon: <span id="forecastHorizonValue">4</span></label>
+                                    <input type="range" id="forecastHorizon" min="1" max="8" value="4" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Sliding Window Concept</h4>
+                            <div class="sliding-window-demo">
+                                <div class="window-visualization">
+                                    <div class="window-input" id="windowInput">
+                                        <span class="window-label">Input Window (12 values)</span>
+                                        <div class="window-values" id="windowValues"></div>
+                                    </div>
+                                    <div class="window-arrow">→</div>
+                                    <div class="window-output" id="windowOutput">
+                                        <span class="window-label">Prediction (4 values)</span>
+                                        <div class="prediction-values" id="predictionValues"></div>
+                                    </div>
+                                </div>
+                                <button id="demonstrateWindow" class="btn btn--primary">Demonstrate Sliding Window</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="architecture-info">
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Training Configuration</h4>
+                            <div class="training-config">
+                                <div class="config-item">
+                                    <span class="config-label">Epochs:</span>
+                                    <span class="config-value">20</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="config-label">Batch Size:</span>
+                                    <span class="config-value">32</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="config-label">Optimizer:</span>
+                                    <span class="config-value">Adam</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="config-label">Learning Rate:</span>
+                                    <span class="config-value">0.001</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="config-label">Loss Function:</span>
+                                    <span class="config-value">MAE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Predictions & Results Section -->
+        <section id="predictions" class="section">
+            <div class="container">
+                <h2>Predictions & Results</h2>
+                
+                <div class="prediction-controls">
+                    <div class="control-group">
+                        <label class="form-label">Time Period</label>
+                        <select id="timePeriod" class="form-control">
+                            <option value="recent">Recent (Last 24 hours)</option>
+                            <option value="week">Past Week</option>
+                            <option value="month">Past Month</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label class="form-label">Model Type</label>
+                        <select id="modelType" class="form-control">
+                            <option value="lstm">LSTM Predictions</option>
+                            <option value="benchmark">Rolling Average Benchmark</option>
+                            <option value="comparison">Side-by-Side Comparison</option>
+                        </select>
+                    </div>
+                    <button id="generatePrediction" class="btn btn--primary">Generate Prediction</button>
+                </div>
+
+                <div class="results-grid">
+                    <div class="chart-container">
+                        <h4>Predictions vs Actual Values</h4>
+                        <div style="position: relative; height: 400px;">
+                            <canvas id="predictionsChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics-panel">
+                        <div class="card">
+                            <div class="card__body">
+                                <h4>Performance Metrics</h4>
+                                <div class="metric-item">
+                                    <span class="metric-label">LSTM MAE:</span>
+                                    <span class="metric-value" id="lstmMAE">0.0497</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Benchmark MAE:</span>
+                                    <span class="metric-value" id="benchmarkMAE">0.0497</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Improvement:</span>
+                                    <span class="metric-value status--success" id="improvement">0.0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card__body">
+                                <h4>Latest Prediction</h4>
+                                <div class="prediction-summary">
+                                    <div class="prediction-item">
+                                        <span class="prediction-time">+15 min:</span>
+                                        <span class="prediction-value">$0.81</span>
+                                    </div>
+                                    <div class="prediction-item">
+                                        <span class="prediction-time">+30 min:</span>
+                                        <span class="prediction-value">$0.83</span>
+                                    </div>
+                                    <div class="prediction-item">
+                                        <span class="prediction-time">+45 min:</span>
+                                        <span class="prediction-value">$0.80</span>
+                                    </div>
+                                    <div class="prediction-item">
+                                        <span class="prediction-time">+60 min:</span>
+                                        <span class="prediction-value">$0.85</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Business Insights Section -->
+        <section id="insights" class="section">
+            <div class="container">
+                <h2>Business Insights & Impact</h2>
+                
+                <div class="insights-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Key Findings</h4>
+                            <ul class="findings-list">
+                                <li>LSTM model achieves comparable performance to rolling average baseline</li>
+                                <li>Model successfully captures temporal patterns in liquidity behavior</li>
+                                <li>Sliding window approach enables real-time prediction capability</li>
+                                <li>Feature engineering with temporal indicators improves accuracy</li>
+                                <li>Model maintains stable performance across different time periods</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Risk Management Benefits</h4>
+                            <div class="benefit-item">
+                                <h5>Proactive Liquidity Management</h5>
+                                <p>Early warning system for potential liquidity shortfalls</p>
+                            </div>
+                            <div class="benefit-item">
+                                <h5>Cost Reduction</h5>
+                                <p>Minimize overdraft fees and optimize cash positioning</p>
+                            </div>
+                            <div class="benefit-item">
+                                <h5>Regulatory Compliance</h5>
+                                <p>Ensure adequate liquidity buffers for regulatory requirements</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Treasury Operations Recommendations</h4>
+                            <div class="recommendation">
+                                <h5>Implementation Strategy</h5>
+                                <ol>
+                                    <li>Deploy model in shadow mode for validation</li>
+                                    <li>Integrate with existing treasury systems</li>
+                                    <li>Establish monitoring and alerting mechanisms</li>
+                                    <li>Train operations team on model outputs</li>
+                                    <li>Implement feedback loop for continuous improvement</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__body">
+                            <h4>Future Enhancements</h4>
+                            <div class="enhancement-list">
+                                <div class="enhancement-item">
+                                    <span class="enhancement-title">Multi-variate Features</span>
+                                    <span class="enhancement-desc">Include external factors like market conditions</span>
+                                </div>
+                                <div class="enhancement-item">
+                                    <span class="enhancement-title">Ensemble Methods</span>
+                                    <span class="enhancement-desc">Combine multiple models for improved accuracy</span>
+                                </div>
+                                <div class="enhancement-item">
+                                    <span class="enhancement-title">Real-time Integration</span>
+                                    <span class="enhancement-desc">Connect to live data feeds for continuous predictions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
